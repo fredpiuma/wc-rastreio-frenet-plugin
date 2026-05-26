@@ -68,10 +68,10 @@ class WCRF_Admin_Metabox {
 				<label for="wcrf_tracking_code"><strong><?php esc_html_e( 'Código de Rastreio:', 'wc-rastreio-frenet' ); ?></strong></label>
 			</p>
 			<p>
-				<input type="text" id="wcrf_tracking_code" name="wcrf_tracking_code" value="<?php echo esc_attr( $value ); ?>" placeholder="Ex: AB123456789BR ou NSWC7NR6">
+				<input type="text" id="wcrf_tracking_code" name="wcrf_tracking_code" value="<?php echo esc_attr( $value ); ?>" placeholder="Ex: AB123456789BR, NSWC7NR6 ou 888030733163445">
 			</p>
 			<p class="description">
-				<?php esc_html_e( 'Correios: formato AA000000000AA. Loggi: 8 caracteres alfanuméricos. O link de rastreio é detectado automaticamente. Ao salvar, um e-mail será enviado ao cliente se o código for novo ou alterado.', 'wc-rastreio-frenet' ); ?>
+				<?php esc_html_e( 'Correios: formato AA000000000AA. Loggi: 8 caracteres alfanuméricos. J&T Standard: 15 dígitos numéricos. O link de rastreio é detectado automaticamente. Ao salvar, um e-mail será enviado ao cliente se o código for novo ou alterado.', 'wc-rastreio-frenet' ); ?>
 			</p>
 		</div>
 		<?php
