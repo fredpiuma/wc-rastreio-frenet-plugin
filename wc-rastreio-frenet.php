@@ -6,7 +6,7 @@
  * Description: Adiciona campo de rastreio no pedido e envia e-mail automático para o cliente com link da Frenet.
  * Version: 1.1.1
  * Author: Frederico de Castro
- * Author URI: https://www.fredericodecastro.com.br
+ * Author URI: https://www.fredericodecastro.com.br/links
  * Text Domain: wc-rastreio-frenet
  * Domain Path: /languages
  * Requires at least: 5.6
