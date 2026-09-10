@@ -5,18 +5,25 @@
 	margin: 0 auto;
 }
 
+/* Card — same idea as Bootstrap .card > .card-body. */
 .wcrf-card {
 	background: #fff;
-	border: 1px solid #e6e6e6;
-	border-radius: 10px;
-	padding: 24px;
-	margin-bottom: 20px;
+	border: 1px solid rgba(0, 0, 0, 0.125);
+	border-radius: 0.5rem;
+	margin-bottom: 1rem;
 	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.wcrf-card:last-child {
+	margin-bottom: 0;
+}
+
+.wcrf-card-body {
+	padding: 1.5rem;
 }
 
 .wcrf-logo {
 	text-align: center;
-	margin-bottom: 18px;
 }
 
 .wcrf-logo img {
@@ -60,18 +67,19 @@
 }
 
 .wcrf-support-text {
-	margin-top: 18px;
-	padding-top: 16px;
-	border-top: 1px solid #eee;
 	font-size: 0.9em;
 	color: #555;
 }
 
-.wcrf-support-text :last-child {
+.wcrf-support-text > :first-child {
+	margin-top: 0;
+}
+
+.wcrf-support-text > :last-child {
 	margin-bottom: 0;
 }
 
-.wcrf-card--result .wcrf-result__meta {
+.wcrf-result__meta {
 	display: flex;
 	justify-content: space-between;
 	flex-wrap: wrap;
@@ -104,6 +112,12 @@
 
 .wcrf-tracking-embedded__code {
 	margin: 0 0 14px;
+}
+
+.wcrf-tracking-embedded .wcrf-support-text {
+	margin-top: 18px;
+	padding-top: 16px;
+	border-top: 1px solid #e2e2e2;
 }
 
 /* --- Frenet tracking blocks (extracted HTML) --- */

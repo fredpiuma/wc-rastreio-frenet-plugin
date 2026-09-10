@@ -65,37 +65,49 @@ class WCRF_CPF_Tracking {
 		ob_start();
 		?>
 		<div class="wcrf-cpf-tracking">
+			<?php if ( ! empty( $logo_url ) ) : ?>
+				<div class="wcrf-card wcrf-card--logo">
+					<div class="wcrf-card-body">
+						<div class="wcrf-logo">
+							<img src="<?php echo esc_url( $logo_url ); ?>" alt="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>" />
+						</div>
+					</div>
+				</div>
+			<?php endif; ?>
+
 			<div class="wcrf-card wcrf-card--form">
-				<?php if ( ! empty( $logo_url ) ) : ?>
-					<div class="wcrf-logo">
-						<img src="<?php echo esc_url( $logo_url ); ?>" alt="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>" />
-					</div>
-				<?php endif; ?>
-
-				<form method="get" class="wcrf-cpf-form">
-					<label for="wcrf-cpf-field">
-						<?php esc_html_e( 'Informe seu CPF para acompanhar a entrega dos seus pedidos', 'wc-rastreio-frenet' ); ?>
-					</label>
-					<div class="wcrf-cpf-form__row">
-						<input type="text" inputmode="numeric" id="wcrf-cpf-field" name="wcrf_cpf"
-							value="<?php echo esc_attr( $cpf_raw ); ?>" placeholder="000.000.000-00"
-							autocomplete="off" maxlength="14" required />
-						<button type="submit" class="wcrf-btn">
-							<?php esc_html_e( 'Rastrear', 'wc-rastreio-frenet' ); ?>
-						</button>
-					</div>
-				</form>
-
-				<?php if ( ! empty( $footer_text ) ) : ?>
-					<div class="wcrf-support-text"><?php echo wp_kses_post( wpautop( $footer_text ) ); ?></div>
-				<?php endif; ?>
+				<div class="wcrf-card-body">
+					<form method="get" class="wcrf-cpf-form">
+						<label for="wcrf-cpf-field">
+							<?php esc_html_e( 'Informe seu CPF para acompanhar a entrega dos seus pedidos', 'wc-rastreio-frenet' ); ?>
+						</label>
+						<div class="wcrf-cpf-form__row">
+							<input type="text" inputmode="numeric" id="wcrf-cpf-field" name="wcrf_cpf"
+								value="<?php echo esc_attr( $cpf_raw ); ?>" placeholder="000.000.000-00"
+								autocomplete="off" maxlength="14" required />
+							<button type="submit" class="wcrf-btn">
+								<?php esc_html_e( 'Rastrear', 'wc-rastreio-frenet' ); ?>
+							</button>
+						</div>
+					</form>
+				</div>
 			</div>
 
 			<?php
 			if ( $submitted ) {
-				// Each helper below echoes already-escaped markup.
+				// The helper echoes already-escaped markup.
 				echo $this->render_results( $cpf ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			}
+
+			if ( ! empty( $footer_text ) ) :
+				?>
+				<div class="wcrf-card wcrf-card--support">
+					<div class="wcrf-card-body">
+						<div class="wcrf-support-text"><?php echo wp_kses_post( wpautop( $footer_text ) ); ?></div>
+					</div>
+				</div>
+				<?php
+			endif;
 			?>
 		</div>
 		<?php
@@ -143,7 +155,7 @@ class WCRF_CPF_Tracking {
 			$blocks = WCRF_Helper::get_tracking_blocks( $code );
 			++$rendered;
 
-			echo '<div class="wcrf-card wcrf-card--result">';
+			echo '<div class="wcrf-card wcrf-card--result"><div class="wcrf-card-body">';
 
 			printf(
 				'<div class="wcrf-result__meta"><span class="wcrf-result__order">%s</span><span class="wcrf-result__date">%s</span></div>',
@@ -159,7 +171,7 @@ class WCRF_CPF_Tracking {
 
 			if ( is_wp_error( $blocks ) ) {
 				echo '<p class="wcrf-notice">' . esc_html( $blocks->get_error_message() ) . '</p>';
-				echo '</div>';
+				echo '</div></div>';
 				continue;
 			}
 
@@ -167,7 +179,7 @@ class WCRF_CPF_Tracking {
 			echo $blocks['header_html']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitized in WCRF_Helper::kses_tracking_html().
 			echo $blocks['block_html']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitized in WCRF_Helper::kses_tracking_html().
 			echo '</div>';
-			echo '</div>';
+			echo '</div></div>';
 
 			// Stop at the first order that has already been delivered.
 			if ( ! empty( $blocks['delivered'] ) ) {
@@ -189,7 +201,7 @@ class WCRF_CPF_Tracking {
 	 * @return string
 	 */
 	protected function notice( $message ) {
-		return '<div class="wcrf-card wcrf-card--result wcrf-notice">' . esc_html( $message ) . '</div>';
+		return '<div class="wcrf-card wcrf-card--result"><div class="wcrf-card-body wcrf-notice">' . esc_html( $message ) . '</div></div>';
 	}
 
 	/**
