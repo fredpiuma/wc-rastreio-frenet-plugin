@@ -36,7 +36,7 @@ class WCRF_Helper {
 	/**
 	 * Get a plugin option value (from the settings page).
 	 *
-	 * @param string $key Option key (logo_url, tracking_mode, footer_text).
+	 * @param string $key Option key (tracking_mode).
 	 * @return mixed|null
 	 */
 	public static function get_option( $key ) {

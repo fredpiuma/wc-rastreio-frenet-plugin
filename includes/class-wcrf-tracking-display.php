@@ -93,8 +93,6 @@ class WCRF_Tracking_Display {
 		}
 
 		WCRF_Assets::enqueue_frontend();
-
-		$footer_text = WCRF_Helper::get_option( 'footer_text' );
 		?>
 		<div class="wcrf-tracking-embedded">
 			<p class="wcrf-tracking-embedded__code">
@@ -107,9 +105,6 @@ class WCRF_Tracking_Display {
 				echo $blocks['block_html']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitized in WCRF_Helper::kses_tracking_html().
 				?>
 			</div>
-			<?php if ( ! empty( $footer_text ) ) : ?>
-				<div class="wcrf-support-text"><?php echo wp_kses_post( wpautop( $footer_text ) ); ?></div>
-			<?php endif; ?>
 		</div>
 		<?php
 	}

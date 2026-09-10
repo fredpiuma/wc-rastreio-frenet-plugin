@@ -55,26 +55,13 @@ class WCRF_CPF_Tracking {
 	public function render_shortcode( $atts ) {
 		WCRF_Assets::enqueue_frontend();
 
-		$logo_url    = WCRF_Helper::get_option( 'logo_url' );
-		$footer_text = WCRF_Helper::get_option( 'footer_text' );
-
-		$cpf_raw = isset( $_GET['wcrf_cpf'] ) ? sanitize_text_field( wp_unslash( $_GET['wcrf_cpf'] ) ) : '';
-		$cpf     = preg_replace( '/\D/', '', $cpf_raw );
+		$cpf_raw   = isset( $_GET['wcrf_cpf'] ) ? sanitize_text_field( wp_unslash( $_GET['wcrf_cpf'] ) ) : '';
+		$cpf       = preg_replace( '/\D/', '', $cpf_raw );
 		$submitted = ( '' !== $cpf_raw );
 
 		ob_start();
 		?>
 		<div class="wcrf-cpf-tracking">
-			<?php if ( ! empty( $logo_url ) ) : ?>
-				<div class="wcrf-card wcrf-card--logo">
-					<div class="wcrf-card-body">
-						<div class="wcrf-logo">
-							<img src="<?php echo esc_url( $logo_url ); ?>" alt="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>" />
-						</div>
-					</div>
-				</div>
-			<?php endif; ?>
-
 			<div class="wcrf-card wcrf-card--form">
 				<div class="wcrf-card-body">
 					<form method="get" class="wcrf-cpf-form">
@@ -98,16 +85,6 @@ class WCRF_CPF_Tracking {
 				// The helper echoes already-escaped markup.
 				echo $this->render_results( $cpf ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			}
-
-			if ( ! empty( $footer_text ) ) :
-				?>
-				<div class="wcrf-card wcrf-card--support">
-					<div class="wcrf-card-body">
-						<div class="wcrf-support-text"><?php echo wp_kses_post( wpautop( $footer_text ) ); ?></div>
-					</div>
-				</div>
-				<?php
-			endif;
 			?>
 		</div>
 		<?php

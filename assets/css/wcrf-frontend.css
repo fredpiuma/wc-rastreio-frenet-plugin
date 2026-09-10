@@ -22,15 +22,6 @@
 	padding: 1.5rem;
 }
 
-.wcrf-logo {
-	text-align: center;
-}
-
-.wcrf-logo img {
-	max-width: 220px;
-	height: auto;
-}
-
 .wcrf-cpf-form label {
 	display: block;
 	font-weight: 600;
@@ -66,19 +57,6 @@
 	background: #6a4499;
 }
 
-.wcrf-support-text {
-	font-size: 0.9em;
-	color: #555;
-}
-
-.wcrf-support-text > :first-child {
-	margin-top: 0;
-}
-
-.wcrf-support-text > :last-child {
-	margin-bottom: 0;
-}
-
 .wcrf-result__meta {
 	display: flex;
 	justify-content: space-between;
@@ -112,12 +90,6 @@
 
 .wcrf-tracking-embedded__code {
 	margin: 0 0 14px;
-}
-
-.wcrf-tracking-embedded .wcrf-support-text {
-	margin-top: 18px;
-	padding-top: 16px;
-	border-top: 1px solid #e2e2e2;
 }
 
 /* --- Frenet tracking blocks (extracted HTML) --- */

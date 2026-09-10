@@ -10,9 +10,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class WCRF_Settings {
 
-	const OPTION_KEY  = 'wcrf_options';
-	const GROUP       = 'wcrf_settings_group';
-	const MENU_SLUG   = 'wcrf-settings';
+	const OPTION_KEY = 'wcrf_options';
+	const GROUP      = 'wcrf_settings_group';
+	const MENU_SLUG  = 'wcrf-settings';
 
 	/**
 	 * Constructor.
@@ -20,7 +20,6 @@ class WCRF_Settings {
 	public function __construct() {
 		add_action( 'admin_menu', array( $this, 'add_menu' ) );
 		add_action( 'admin_init', array( $this, 'register_settings' ) );
-		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_assets' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( WCRF_PLUGIN_FILE ), array( $this, 'action_links' ) );
 	}
 
@@ -31,9 +30,7 @@ class WCRF_Settings {
 	 */
 	public static function defaults() {
 		return array(
-			'logo_url'      => '',
 			'tracking_mode' => 'external', // external | embedded.
-			'footer_text'   => '',
 		);
 	}
 
@@ -105,32 +102,11 @@ class WCRF_Settings {
 		$output = self::defaults();
 		$input  = is_array( $input ) ? $input : array();
 
-		if ( isset( $input['logo_url'] ) ) {
-			$output['logo_url'] = esc_url_raw( trim( (string) $input['logo_url'] ) );
-		}
-
 		$output['tracking_mode'] = ( isset( $input['tracking_mode'] ) && 'embedded' === $input['tracking_mode'] )
 			? 'embedded'
 			: 'external';
 
-		if ( isset( $input['footer_text'] ) ) {
-			$output['footer_text'] = wp_kses_post( trim( (string) $input['footer_text'] ) );
-		}
-
 		return $output;
-	}
-
-	/**
-	 * Load the media library on the settings screen (for the logo picker).
-	 *
-	 * @param string $hook Current admin page hook.
-	 */
-	public function enqueue_admin_assets( $hook ) {
-		if ( 'woocommerce_page_' . self::MENU_SLUG !== $hook ) {
-			return;
-		}
-
-		wp_enqueue_media();
 	}
 
 	/**
@@ -141,18 +117,28 @@ class WCRF_Settings {
 			return;
 		}
 
-		$options   = wp_parse_args( (array) get_option( self::OPTION_KEY, array() ), self::defaults() );
+		$options    = wp_parse_args( (array) get_option( self::OPTION_KEY, array() ), self::defaults() );
 		$field_name = self::OPTION_KEY;
 		?>
 		<div class="wrap">
 			<h1><?php esc_html_e( 'Rastreio Frenet — Configurações', 'wc-rastreio-frenet' ); ?></h1>
 
+			<h2><?php esc_html_e( 'Rastreio por CPF', 'wc-rastreio-frenet' ); ?></h2>
 			<p class="description">
 				<?php
 				printf(
 					/* translators: %s: shortcode */
-					esc_html__( 'Use o shortcode %s em uma página para exibir o rastreio por CPF.', 'wc-rastreio-frenet' ),
+					esc_html__( 'Insira o shortcode %s em qualquer página para exibir a busca de rastreio por CPF.', 'wc-rastreio-frenet' ),
 					'<code>[rastreio_frenet_cpf]</code>'
+				);
+				?>
+			</p>
+			<p class="description">
+				<?php
+				printf(
+					/* translators: %d: number of days */
+					esc_html__( 'O cliente informa o CPF e o plugin busca os pedidos em seu nome dos últimos %d dias, do mais recente para o mais antigo, exibindo o andamento da entrega até encontrar um pedido já entregue.', 'wc-rastreio-frenet' ),
+					class_exists( 'WCRF_CPF_Tracking' ) ? WCRF_CPF_Tracking::LOOKBACK_DAYS : 60
 				);
 				?>
 			</p>
@@ -161,28 +147,6 @@ class WCRF_Settings {
 				<?php settings_fields( self::GROUP ); ?>
 
 				<table class="form-table" role="presentation">
-					<tr>
-						<th scope="row">
-							<label for="wcrf_logo_url"><?php esc_html_e( 'Logo', 'wc-rastreio-frenet' ); ?></label>
-						</th>
-						<td>
-							<input type="url" class="regular-text" id="wcrf_logo_url"
-								name="<?php echo esc_attr( $field_name ); ?>[logo_url]"
-								value="<?php echo esc_attr( $options['logo_url'] ); ?>" placeholder="https://" />
-							<button type="button" class="button" id="wcrf_logo_upload">
-								<?php esc_html_e( 'Selecionar imagem', 'wc-rastreio-frenet' ); ?>
-							</button>
-							<p class="description">
-								<?php esc_html_e( 'URL da logo exibida no topo da página de rastreio por CPF.', 'wc-rastreio-frenet' ); ?>
-							</p>
-							<div id="wcrf_logo_preview">
-								<?php if ( ! empty( $options['logo_url'] ) ) : ?>
-									<img src="<?php echo esc_url( $options['logo_url'] ); ?>" alt="" style="max-width:220px;height:auto;margin-top:10px;" />
-								<?php endif; ?>
-							</div>
-						</td>
-					</tr>
-
 					<tr>
 						<th scope="row"><?php esc_html_e( 'Modo de rastreio', 'wc-rastreio-frenet' ); ?></th>
 						<td>
@@ -197,52 +161,11 @@ class WCRF_Settings {
 							</p>
 						</td>
 					</tr>
-
-					<tr>
-						<th scope="row"><?php esc_html_e( 'Texto de rodapé / suporte', 'wc-rastreio-frenet' ); ?></th>
-						<td>
-							<?php
-							wp_editor(
-								$options['footer_text'],
-								'wcrf_footer_text',
-								array(
-									'textarea_name' => $field_name . '[footer_text]',
-									'textarea_rows' => 8,
-									'media_buttons' => false,
-								)
-							);
-							?>
-							<p class="description">
-								<?php esc_html_e( 'Exibido na página de rastreio por CPF e abaixo do rastreio embutido — use para contatos e informações de suporte.', 'wc-rastreio-frenet' ); ?>
-							</p>
-						</td>
-					</tr>
 				</table>
 
 				<?php submit_button(); ?>
 			</form>
 		</div>
-
-		<script>
-		jQuery(function ($) {
-			$('#wcrf_logo_upload').on('click', function (e) {
-				e.preventDefault();
-				var frame = wp.media({
-					title: <?php echo wp_json_encode( __( 'Selecionar logo', 'wc-rastreio-frenet' ) ); ?>,
-					library: { type: 'image' },
-					multiple: false
-				});
-				frame.on('select', function () {
-					var attachment = frame.state().get('selection').first().toJSON();
-					$('#wcrf_logo_url').val(attachment.url);
-					$('#wcrf_logo_preview').html(
-						$('<img>', { src: attachment.url, css: { maxWidth: '220px', height: 'auto', marginTop: '10px' } })
-					);
-				});
-				frame.open();
-			});
-		});
-		</script>
 		<?php
 	}
 }
