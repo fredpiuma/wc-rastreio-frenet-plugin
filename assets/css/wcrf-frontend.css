@@ -1,0 +1,237 @@
+/* WC Rastreio Frenet — front-end styles for the CPF tracking page and the embedded display. */
+
+.wcrf-cpf-tracking {
+	max-width: 640px;
+	margin: 0 auto;
+}
+
+.wcrf-card {
+	background: #fff;
+	border: 1px solid #e6e6e6;
+	border-radius: 10px;
+	padding: 24px;
+	margin-bottom: 20px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.wcrf-logo {
+	text-align: center;
+	margin-bottom: 18px;
+}
+
+.wcrf-logo img {
+	max-width: 220px;
+	height: auto;
+}
+
+.wcrf-cpf-form label {
+	display: block;
+	font-weight: 600;
+	margin-bottom: 8px;
+}
+
+.wcrf-cpf-form__row {
+	display: flex;
+	gap: 8px;
+}
+
+.wcrf-cpf-form__row input {
+	flex: 1;
+	min-width: 0;
+	padding: 10px 12px;
+	border: 1px solid #ccc;
+	border-radius: 6px;
+	font-size: 16px;
+}
+
+.wcrf-btn {
+	padding: 10px 22px;
+	background: #7f54b3;
+	color: #fff;
+	border: 0;
+	border-radius: 6px;
+	font-weight: 600;
+	cursor: pointer;
+	white-space: nowrap;
+}
+
+.wcrf-btn:hover {
+	background: #6a4499;
+}
+
+.wcrf-support-text {
+	margin-top: 18px;
+	padding-top: 16px;
+	border-top: 1px solid #eee;
+	font-size: 0.9em;
+	color: #555;
+}
+
+.wcrf-support-text :last-child {
+	margin-bottom: 0;
+}
+
+.wcrf-card--result .wcrf-result__meta {
+	display: flex;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-bottom: 16px;
+	padding-bottom: 12px;
+	border-bottom: 1px solid #eee;
+}
+
+.wcrf-result__order {
+	font-weight: 700;
+}
+
+.wcrf-result__date {
+	color: #777;
+}
+
+.wcrf-notice {
+	color: #555;
+}
+
+/* Embedded display on the order details page. */
+.wcrf-tracking-embedded {
+	margin: 20px 0;
+	padding: 16px;
+	background: #f9f9f9;
+	border: 1px solid #eee;
+	border-radius: 8px;
+}
+
+.wcrf-tracking-embedded__code {
+	margin: 0 0 14px;
+}
+
+/* --- Frenet tracking blocks (extracted HTML) --- */
+.wcrf-frenet-tracking {
+	font-size: 14px;
+	color: #2b2b2b;
+}
+
+.wcrf-frenet-tracking .tracking-result-header {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	padding: 16px;
+	border: 1px solid #ececec;
+	border-radius: 8px;
+	background: #fafafa;
+	margin-bottom: 20px;
+}
+
+.wcrf-frenet-tracking .carrier-logo img {
+	width: 56px;
+	height: 56px;
+	object-fit: contain;
+}
+
+.wcrf-frenet-tracking .tracking-result__group {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-bottom: 4px;
+}
+
+.wcrf-frenet-tracking .tracking-result__group:last-child {
+	margin-bottom: 0;
+}
+
+.wcrf-frenet-tracking .tracking-result__item--tamanho {
+	color: #777;
+}
+
+.wcrf-frenet-tracking .tracking-result__item--measure {
+	font-weight: 600;
+}
+
+.wcrf-frenet-tracking .tracking-result-timeline {
+	position: relative;
+	padding-left: 26px;
+}
+
+.wcrf-frenet-tracking .tracking-result-timeline::before {
+	content: "";
+	position: absolute;
+	left: 6px;
+	top: 6px;
+	bottom: 6px;
+	width: 2px;
+	background: #e2e2e2;
+}
+
+.wcrf-frenet-tracking .tracking-item {
+	position: relative;
+	padding-bottom: 22px;
+}
+
+.wcrf-frenet-tracking .tracking-item:last-child {
+	padding-bottom: 0;
+}
+
+.wcrf-frenet-tracking .tracking-item .marker {
+	display: block;
+	position: absolute;
+	left: -26px;
+	top: 2px;
+	width: 14px;
+	height: 14px;
+	border-radius: 50%;
+	background: #bdbdbd;
+	border: 2px solid #fff;
+	box-shadow: 0 0 0 1px #e0e0e0;
+}
+
+.wcrf-frenet-tracking .tracking-item:first-child .marker {
+	background: #7f54b3;
+	box-shadow: 0 0 0 1px #7f54b3;
+}
+
+.wcrf-frenet-tracking .tracking-item .title {
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.wcrf-frenet-tracking .tracking-item .details {
+	margin-top: 4px;
+	font-size: 0.85em;
+	color: #777;
+}
+
+.wcrf-frenet-tracking .tracking-alert-card {
+	margin-top: 18px;
+}
+
+.wcrf-frenet-tracking .tracking-alert {
+	display: flex;
+	gap: 10px;
+	padding: 12px 14px;
+	background: #eef4ff;
+	border: 1px solid #d6e4ff;
+	border-radius: 8px;
+	font-size: 0.85em;
+	color: #33475b;
+}
+
+.wcrf-frenet-tracking .tracking-alert .legenda {
+	display: block;
+}
+
+.wcrf-frenet-tracking .alert-link {
+	color: #7f54b3;
+	font-weight: 600;
+}
+
+@media (max-width: 480px) {
+	.wcrf-cpf-form__row {
+		flex-direction: column;
+	}
+
+	.wcrf-frenet-tracking .tracking-result-header {
+		flex-direction: column;
+		text-align: center;
+	}
+}

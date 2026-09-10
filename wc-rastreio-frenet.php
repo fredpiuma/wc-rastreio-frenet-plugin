@@ -3,8 +3,8 @@
 /**
  * Plugin Name: WC Rastreio Frenet
  * Plugin URI: https://www.fredericodecastro.com.br
- * Description: Adiciona campo de rastreio no pedido e envia e-mail automático para o cliente com link da Frenet.
- * Version: 1.1.1
+ * Description: Adiciona campo de rastreio no pedido, envia e-mail automático para o cliente com link da Frenet, página de configurações e shortcode de rastreio por CPF.
+ * Version: 1.2.0
  * Author: Frederico de Castro
  * Author URI: https://www.fredericodecastro.com.br/links
  * Text Domain: wc-rastreio-frenet
@@ -20,7 +20,8 @@ if (! defined('ABSPATH')) {
 }
 
 // Define plugin constants.
-define('WCRF_VERSION', '1.0.0');
+define('WCRF_VERSION', '1.2.0');
+define('WCRF_PLUGIN_FILE', __FILE__);
 define('WCRF_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('WCRF_PLUGIN_URL', plugin_dir_url(__FILE__));
 
@@ -66,11 +67,20 @@ class WCRF_Plugin
 		// Load includes.
 		$this->includes();
 
+		// Register front-end assets.
+		WCRF_Assets::init();
+
+		// Init Settings page.
+		new WCRF_Settings();
+
 		// Init Metabox.
 		new WCRF_Admin_Metabox();
 
 		// Init Front-end Display.
 		new WCRF_Tracking_Display();
+
+		// Init CPF tracking shortcode.
+		new WCRF_CPF_Tracking();
 
 		// Register Email Class.
 		add_filter('woocommerce_email_classes', array($this, 'register_email_class'));
@@ -82,8 +92,11 @@ class WCRF_Plugin
 	private function includes()
 	{
 		require_once WCRF_PLUGIN_DIR . 'includes/class-wcrf-helper.php';
+		require_once WCRF_PLUGIN_DIR . 'includes/class-wcrf-assets.php';
+		require_once WCRF_PLUGIN_DIR . 'includes/class-wcrf-settings.php';
 		require_once WCRF_PLUGIN_DIR . 'includes/class-wcrf-admin-metabox.php';
 		require_once WCRF_PLUGIN_DIR . 'includes/class-wcrf-tracking-display.php';
+		require_once WCRF_PLUGIN_DIR . 'includes/class-wcrf-cpf-tracking.php';
 		// Email class is loaded via the filter callback to avoid early loading issues.
 	}
 

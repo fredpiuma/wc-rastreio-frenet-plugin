@@ -12,6 +12,11 @@ Plugin para WooCommerce que adiciona campo de código de rastreio nos pedidos e 
   - **J&T Standard** — 15 dígitos numéricos (ex: `888030733163445`) → `https://rastreio.frenet.com.br/JTE/`
 - E-mail automático ao cliente quando o código é adicionado ou atualizado
 - Formatação automática do código (maiúsculas, remoção de espaços)
+- Página de configurações em **WooCommerce → Rastreio Frenet**:
+  - Logo exibida na página de rastreio por CPF
+  - Modo de rastreio: link externo da Frenet ou embutido no próprio site
+  - Texto de rodapé/suporte (editor visual) para contatos e informações de suporte
+- Shortcode `[rastreio_frenet_cpf]` — página de rastreio por CPF
 - Compatível com HPOS (High-Performance Order Storage) do WooCommerce
 
 ## Requisitos
@@ -33,6 +38,30 @@ Plugin para WooCommerce que adiciona campo de código de rastreio nos pedidos e 
 4. O cliente receberá automaticamente um e-mail com o código e o link de rastreamento
 
 O e-mail só é disparado quando o código é inserido pela primeira vez ou alterado.
+
+## Rastreio por CPF (shortcode)
+
+Insira o shortcode `[rastreio_frenet_cpf]` em qualquer página. O cliente informa o
+CPF e o plugin busca os pedidos em seu nome dos **últimos 60 dias**, do mais recente
+para o mais antigo, consultando o link de rastreio da Frenet de cada um.
+
+O loop para no primeiro pedido já entregue — ou seja, se o pedido mais recente já
+foi entregue, apenas ele é exibido; se ainda não, os pedidos seguintes também são
+mostrados até encontrar um entregue.
+
+De cada consulta são exibidos apenas os blocos `.tracking-result-header` e
+`.tracking__block--top` da página da Frenet. O resultado é armazenado em cache
+(transient) por 30 minutos.
+
+## Configuração
+
+Em **WooCommerce → Rastreio Frenet**:
+
+- **Logo** — imagem exibida no topo da página de rastreio por CPF
+- **Modo de rastreio** — quando desmarcado, o botão de rastreio abre o link externo
+  da Frenet; quando marcado, o andamento da entrega é exibido embutido no site
+- **Texto de rodapé / suporte** — editor visual exibido na página de rastreio por CPF
+  e abaixo do rastreio embutido
 
 ## Configuração do E-mail
 
