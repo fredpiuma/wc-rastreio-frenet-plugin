@@ -187,30 +187,6 @@
 	color: #777;
 }
 
-.wcrf-frenet-tracking .tracking-alert-card {
-	margin-top: 18px;
-}
-
-.wcrf-frenet-tracking .tracking-alert {
-	display: flex;
-	gap: 10px;
-	padding: 12px 14px;
-	background: #eef4ff;
-	border: 1px solid #d6e4ff;
-	border-radius: 8px;
-	font-size: 0.85em;
-	color: #33475b;
-}
-
-.wcrf-frenet-tracking .tracking-alert .legenda {
-	display: block;
-}
-
-.wcrf-frenet-tracking .alert-link {
-	color: #7f54b3;
-	font-weight: 600;
-}
-
 @media (max-width: 480px) {
 	.wcrf-cpf-form__row {
 		flex-direction: column;

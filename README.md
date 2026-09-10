@@ -48,7 +48,7 @@ foi entregue, apenas ele é exibido; se ainda não, os pedidos seguintes também
 mostrados até encontrar um entregue.
 
 De cada consulta são exibidos apenas os blocos `.tracking-result-header` e
-`.tracking__block--top` da página da Frenet. O resultado é armazenado em cache
+`.tracking-result-timeline` da página da Frenet. O resultado é armazenado em cache
 (transient) por 30 minutos.
 
 ## Configuração

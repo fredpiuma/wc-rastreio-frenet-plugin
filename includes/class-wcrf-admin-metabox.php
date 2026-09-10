@@ -123,10 +123,10 @@ class WCRF_Admin_Metabox {
 
 			// Invalidate any cached tracking data for the old and new codes.
 			if ( ! empty( $old_code ) ) {
-				delete_transient( 'wcrf_track_' . md5( mb_strtoupper( $old_code, 'UTF-8' ) ) );
+				delete_transient( WCRF_Helper::tracking_cache_key( $old_code ) );
 			}
 			if ( ! empty( $clean_code ) ) {
-				delete_transient( 'wcrf_track_' . md5( $clean_code ) );
+				delete_transient( WCRF_Helper::tracking_cache_key( $clean_code ) );
 			}
 
 			// Trigger email manually to ensure it runs.

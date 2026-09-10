@@ -48,16 +48,31 @@ class WCRF_Helper {
 	}
 
 	/**
+	 * Transient key that caches the scraped tracking data for a code.
+	 *
+	 * The `v2` marker is bumped whenever the cached array shape changes so that
+	 * stale entries from an older plugin version are simply ignored.
+	 *
+	 * @param string $tracking_code The tracking code (any casing).
+	 * @return string
+	 */
+	public static function tracking_cache_key( $tracking_code ) {
+		$tracking_code = mb_strtoupper( trim( (string) $tracking_code ), 'UTF-8' );
+
+		return 'wcrf_track_v2_' . md5( $tracking_code );
+	}
+
+	/**
 	 * Fetch the Frenet tracking page for a code and extract the relevant blocks.
 	 *
-	 * Only the full content of `.tracking-result-header` and `.tracking__block--top`
+	 * Only the content of `.tracking-result-header` and `.tracking-result-timeline`
 	 * is kept. The result is cached in a transient to avoid hammering Frenet.
 	 *
 	 * @param string $tracking_code The tracking code.
 	 * @return array|WP_Error {
-	 *     @type string $header_html Sanitized HTML of `.tracking-result-header`.
-	 *     @type string $block_html  Sanitized HTML of `.tracking__block--top`.
-	 *     @type bool   $delivered   Whether the package looks delivered.
+	 *     @type string $header_html   Sanitized HTML of `.tracking-result-header`.
+	 *     @type string $timeline_html Sanitized HTML of `.tracking-result-timeline`.
+	 *     @type bool   $delivered     Whether the package looks delivered.
 	 * }
 	 */
 	public static function get_tracking_blocks( $tracking_code ) {
@@ -67,7 +82,7 @@ class WCRF_Helper {
 			return new WP_Error( 'wcrf_empty_code', __( 'Código de rastreio vazio.', 'wc-rastreio-frenet' ) );
 		}
 
-		$cache_key = 'wcrf_track_' . md5( $tracking_code );
+		$cache_key = self::tracking_cache_key( $tracking_code );
 		$cached    = get_transient( $cache_key );
 
 		if ( is_array( $cached ) ) {
@@ -118,6 +133,10 @@ class WCRF_Helper {
 	/**
 	 * Extract the tracking blocks from a full Frenet HTML page.
 	 *
+	 * Keeps only `.tracking-result-header` and the `.tracking-result-timeline`
+	 * nested inside `.tracking__block--top` (not the surrounding block, which
+	 * also carries the scam-alert card and the "Novo rastreio" button).
+	 *
 	 * @param string $html Raw HTML.
 	 * @return array|WP_Error
 	 */
@@ -136,28 +155,20 @@ class WCRF_Helper {
 
 		$xpath = new DOMXPath( $dom );
 
-		$header_node = self::query_by_class( $xpath, 'tracking-result-header' );
-		$block_node  = self::query_by_class( $xpath, 'tracking__block--top' );
+		$header_node   = self::query_by_class( $xpath, 'tracking-result-header' );
+		$timeline_node = self::query_by_class( $xpath, 'tracking-result-timeline' );
 
-		if ( ! $header_node && ! $block_node ) {
+		if ( ! $header_node && ! $timeline_node ) {
 			return new WP_Error( 'wcrf_parse_failed', __( 'O rastreio ainda não está disponível para este pedido.', 'wc-rastreio-frenet' ) );
 		}
 
-		// Drop the "Novo rastreio" button — it redirects to the site root.
-		if ( $block_node ) {
-			$buttons = $xpath->query( './/*[contains(concat(" ", normalize-space(@class), " "), " try-again-wrapper ")]', $block_node );
-			foreach ( iterator_to_array( $buttons ) as $node ) {
-				$node->parentNode->removeChild( $node );
-			}
-		}
-
-		$header_html = $header_node ? $dom->saveHTML( $header_node ) : '';
-		$block_html  = $block_node ? $dom->saveHTML( $block_node ) : '';
+		$header_html   = $header_node ? $dom->saveHTML( $header_node ) : '';
+		$timeline_html = $timeline_node ? $dom->saveHTML( $timeline_node ) : '';
 
 		return array(
-			'header_html' => self::kses_tracking_html( $header_html ),
-			'block_html'  => self::kses_tracking_html( $block_html ),
-			'delivered'   => self::looks_delivered( $header_html . ' ' . $block_html ),
+			'header_html'   => self::kses_tracking_html( $header_html ),
+			'timeline_html' => self::kses_tracking_html( $timeline_html ),
+			'delivered'     => self::looks_delivered( $header_html . ' ' . $timeline_html ),
 		);
 	}
 

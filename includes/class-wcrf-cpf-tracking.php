@@ -154,7 +154,7 @@ class WCRF_CPF_Tracking {
 
 			echo '<div class="wcrf-frenet-tracking">';
 			echo $blocks['header_html']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitized in WCRF_Helper::kses_tracking_html().
-			echo $blocks['block_html']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitized in WCRF_Helper::kses_tracking_html().
+			echo $blocks['timeline_html']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitized in WCRF_Helper::kses_tracking_html().
 			echo '</div>';
 			echo '</div></div>';
 
