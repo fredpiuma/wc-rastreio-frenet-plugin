@@ -120,19 +120,27 @@ class WCRF_CPF_Tracking {
 
 		ob_start();
 
-		$rendered = 0;
-
 		foreach ( $orders as $order ) {
 			$code = $order->get_meta( '_wcrf_tracking_code' );
 
+			echo '<div class="wcrf-card wcrf-card--result"><div class="wcrf-card-body">';
+
+			// No tracking code yet — show the order status instead and keep looking at older orders.
 			if ( empty( $code ) ) {
+				printf(
+					'<p class="wcrf-notice">%s</p>',
+					esc_html(
+						sprintf(
+							/* translators: 1: order number, 2: order status message */
+							__( 'Seu pedido #%1$s %2$s.', 'wc-rastreio-frenet' ),
+							$order->get_order_number(),
+							$this->get_status_message( $order )
+						)
+					)
+				);
+				echo '</div></div>';
 				continue;
 			}
-
-			$blocks = WCRF_Helper::get_tracking_blocks( $code );
-			++$rendered;
-
-			echo '<div class="wcrf-card wcrf-card--result"><div class="wcrf-card-body">';
 
 			printf(
 				'<div class="wcrf-result__meta"><span class="wcrf-result__order">%s</span><span class="wcrf-result__date">%s</span></div>',
@@ -145,6 +153,8 @@ class WCRF_CPF_Tracking {
 				),
 				esc_html( wc_format_datetime( $order->get_date_created() ) )
 			);
+
+			$blocks = WCRF_Helper::get_tracking_blocks( $code );
 
 			if ( is_wp_error( $blocks ) ) {
 				echo '<p class="wcrf-notice">' . esc_html( $blocks->get_error_message() ) . '</p>';
@@ -164,11 +174,31 @@ class WCRF_CPF_Tracking {
 			}
 		}
 
-		if ( 0 === $rendered ) {
-			echo $this->notice( __( 'Seus pedidos recentes ainda não possuem código de rastreio.', 'wc-rastreio-frenet' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		}
-
 		return ob_get_clean();
+	}
+
+	/**
+	 * Human-readable message for an order that has no tracking code yet.
+	 *
+	 * @param WC_Order $order The order.
+	 * @return string
+	 */
+	protected function get_status_message( WC_Order $order ) {
+		$messages = apply_filters(
+			'wcrf_cpf_status_messages',
+			array(
+				'pending'    => __( 'está aguardando pagamento', 'wc-rastreio-frenet' ),
+				'on-hold'    => __( 'está aguardando a confirmação do pagamento', 'wc-rastreio-frenet' ),
+				'processing' => __( 'teve o pagamento confirmado e está em separação para envio', 'wc-rastreio-frenet' ),
+				'completed'  => __( 'foi concluído', 'wc-rastreio-frenet' ),
+			)
+		);
+
+		$status = $order->get_status();
+
+		return isset( $messages[ $status ] )
+			? $messages[ $status ]
+			: __( 'está sendo processado', 'wc-rastreio-frenet' );
 	}
 
 	/**
@@ -205,7 +235,8 @@ class WCRF_CPF_Tracking {
 			);
 		}
 
-		$excluded = array( 'wc-cancelled', 'wc-refunded', 'wc-failed', 'wc-pending', 'wc-checkout-draft', 'trash', 'auto-draft' );
+		// Keep 'pending' — it still gets a status message (see get_status_message()) instead of a tracking card.
+		$excluded = array( 'wc-cancelled', 'wc-refunded', 'wc-failed', 'wc-checkout-draft', 'trash', 'auto-draft' );
 		$statuses = array_values( array_diff( array_keys( wc_get_order_statuses() ), $excluded ) );
 
 		$args = array(

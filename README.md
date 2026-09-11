@@ -51,6 +51,11 @@ De cada consulta são exibidos apenas os blocos `.tracking-result-header` e
 `.tracking-result-timeline` da página da Frenet. O resultado é armazenado em cache
 (transient) por 30 minutos.
 
+Pedidos que ainda não têm código de rastreio exibem uma mensagem com o status do
+pedido em vez do card de rastreio — por exemplo, "Seu pedido #1234 está aguardando
+pagamento." ou "Seu pedido #1234 teve o pagamento confirmado e está em separação
+para envio." — e a busca continua pelos pedidos seguintes.
+
 ## Configuração
 
 Em **WooCommerce → Rastreio Frenet**:
