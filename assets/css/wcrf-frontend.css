@@ -1,12 +1,14 @@
 /* WC Rastreio Frenet — front-end styles for the CPF tracking page and the embedded display. */
 
 .wcrf-cpf-tracking {
-	max-width: 640px;
-	margin: 0 auto;
+	width: 100%;
+	box-sizing: border-box;
 }
 
-/* Card — same idea as Bootstrap .card > .card-body. */
+/* Card — same idea as Bootstrap .card > .card-body — full width of the wrap. */
 .wcrf-card {
+	width: 100%;
+	box-sizing: border-box;
 	background: #fff;
 	border: 1px solid rgba(0, 0, 0, 0.125);
 	border-radius: 0.5rem;
@@ -22,39 +24,80 @@
 	padding: 1.5rem;
 }
 
-.wcrf-cpf-form label {
+/*
+ * Form — selectors are qualified with the wrapper class and key visual
+ * properties are !important so the host theme's generic `button` / `input`
+ * styles (size, color, box-shadow, text-transform…) cannot bleed in.
+ */
+.wcrf-cpf-tracking .wcrf-cpf-form label {
 	display: block;
 	font-weight: 600;
-	margin-bottom: 8px;
+	margin: 0 0 10px;
 }
 
-.wcrf-cpf-form__row {
+.wcrf-cpf-tracking .wcrf-cpf-form__row {
 	display: flex;
-	gap: 8px;
+	align-items: stretch;
+	gap: 10px;
 }
 
-.wcrf-cpf-form__row input {
-	flex: 1;
+.wcrf-cpf-tracking .wcrf-cpf-form__row input[type="text"] {
+	flex: 1 1 auto;
 	min-width: 0;
-	padding: 10px 12px;
-	border: 1px solid #ccc;
-	border-radius: 6px;
-	font-size: 16px;
+	height: 46px;
+	margin: 0 !important;
+	padding: 0 14px !important;
+	border: 1px solid #ccc !important;
+	border-radius: 6px !important;
+	background: #fff !important;
+	color: #2b2b2b !important;
+	font-family: inherit !important;
+	font-size: 16px !important;
+	font-weight: 400 !important;
+	line-height: normal !important;
+	text-transform: none !important;
+	letter-spacing: normal !important;
+	box-shadow: none !important;
+	box-sizing: border-box !important;
+	appearance: none;
+	-webkit-appearance: none;
 }
 
-.wcrf-btn {
-	padding: 10px 22px;
-	background: #7f54b3;
-	color: #fff;
-	border: 0;
-	border-radius: 6px;
-	font-weight: 600;
-	cursor: pointer;
+.wcrf-cpf-tracking .wcrf-cpf-form__row input[type="text"]:focus {
+	outline: none;
+	border-color: #7f54b3 !important;
+	box-shadow: 0 0 0 3px rgba(127, 84, 179, 0.15) !important;
+}
+
+.wcrf-cpf-tracking .wcrf-btn {
+	flex: 0 0 auto;
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	height: 46px !important;
+	margin: 0 !important;
+	padding: 0 24px !important;
+	border: 0 !important;
+	border-radius: 6px !important;
+	background: #7f54b3 !important;
+	color: #fff !important;
+	font-family: inherit !important;
+	font-size: 15px !important;
+	font-weight: 600 !important;
+	line-height: normal !important;
+	text-transform: none !important;
+	letter-spacing: normal !important;
+	box-shadow: none !important;
+	box-sizing: border-box !important;
 	white-space: nowrap;
+	cursor: pointer;
+	transition: background-color 0.15s ease;
 }
 
-.wcrf-btn:hover {
-	background: #6a4499;
+.wcrf-cpf-tracking .wcrf-btn:hover,
+.wcrf-cpf-tracking .wcrf-btn:focus {
+	background: #6a4499 !important;
+	color: #fff !important;
 }
 
 .wcrf-result__meta {
