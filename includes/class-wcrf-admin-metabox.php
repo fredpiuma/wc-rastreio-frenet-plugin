@@ -84,24 +84,19 @@ class WCRF_Admin_Metabox {
 	 * @param WP_Post|WC_Order $post The post object (optional).
 	 */
 	public function save_meta_box_data( $post_id, $post = null ) {
-		error_log( '[WC Rastreio Frenet] save_meta_box_data iniciado. ID: ' . $post_id );
-
 		// Check nonce.
 		if ( ! isset( $_POST['wcrf_tracking_nonce'] ) || ! wp_verify_nonce( $_POST['wcrf_tracking_nonce'], 'wcrf_save_tracking_data' ) ) {
-			error_log( '[WC Rastreio Frenet] Falha no Nonce.' );
 			return;
 		}
 
 		// Check permissions.
 		// In HPOS, post type might be null or handled differently, but capability check is standard.
 		if ( ! current_user_can( 'edit_shop_order', $post_id ) ) {
-			error_log( '[WC Rastreio Frenet] Sem permissao edit_shop_order.' );
 			return;
 		}
 
 		// Check if field is present.
 		if ( ! isset( $_POST['wcrf_tracking_code'] ) ) {
-			error_log( '[WC Rastreio Frenet] Campo wcrf_tracking_code nao enviado.' );
 			return;
 		}
 
@@ -114,14 +109,11 @@ class WCRF_Admin_Metabox {
 		$order = wc_get_order( $post_id );
 
 		if ( ! $order ) {
-			error_log( '[WC Rastreio Frenet] Pedido nao encontrado: ' . $post_id );
 			return;
 		}
 
 		// Get current value.
 		$old_code = $order->get_meta( '_wcrf_tracking_code' );
-
-		error_log( '[WC Rastreio Frenet] Comparando. Old: "' . $old_code . '" | New: "' . $clean_code . '"' );
 
 		// Check if changed.
 		if ( $clean_code !== $old_code ) {
@@ -129,13 +121,17 @@ class WCRF_Admin_Metabox {
 			$order->update_meta_data( '_wcrf_tracking_code', $clean_code );
 			$order->save(); // Persist changes.
 
-			error_log( '[WC Rastreio Frenet] Meta salvo.' );
+			// Invalidate any cached tracking data for the old and new codes.
+			if ( ! empty( $old_code ) ) {
+				delete_transient( WCRF_Helper::tracking_cache_key( $old_code ) );
+			}
+			if ( ! empty( $clean_code ) ) {
+				delete_transient( WCRF_Helper::tracking_cache_key( $clean_code ) );
+			}
 
 			// Trigger email manually to ensure it runs.
 			if ( ! empty( $clean_code ) ) {
-				error_log( '[WC Rastreio Frenet] Tentando buscar instancia de email no Mailer do WC.' );
-				
-				// Ensure WC Mailer is loaded
+				// Ensure WC Mailer is loaded.
 				if ( isset( WC()->mailer ) ) {
 					WC()->mailer();
 				}
@@ -143,10 +139,7 @@ class WCRF_Admin_Metabox {
 				$emails = WC()->mailer()->get_emails();
 
 				if ( isset( $emails['WCRF_Tracking_Email'] ) ) {
-					error_log( '[WC Rastreio Frenet] Instancia encontrada. Disparando trigger.' );
 					$emails['WCRF_Tracking_Email']->trigger( $order, $clean_code );
-				} else {
-					error_log( '[WC Rastreio Frenet] ERRO: Instancia WCRF_Tracking_Email nao encontrada no Mailer.' );
 				}
 			}
 		}
