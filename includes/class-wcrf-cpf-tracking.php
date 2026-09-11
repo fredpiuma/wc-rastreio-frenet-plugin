@@ -214,6 +214,14 @@ class WCRF_CPF_Tracking {
 	/**
 	 * Fetch the customer's orders from the last LOOKBACK_DAYS days, newest first.
 	 *
+	 * IMPORTANT: `wc_get_orders()`'s `meta_query` support is inconsistent across
+	 * WooCommerce versions and, especially, HPOS — it can be silently ignored,
+	 * in which case the query below would return the store's most recent orders
+	 * regardless of CPF. This is a public, unauthenticated lookup, so the
+	 * `meta_query` here is treated only as a best-effort optimization; the real
+	 * security boundary is the exact PHP-side check in `order_matches_cpf()`,
+	 * which every returned order must pass before it is ever used.
+	 *
 	 * @param string $cpf Digits-only CPF.
 	 * @return WC_Order[]
 	 */
@@ -239,10 +247,15 @@ class WCRF_CPF_Tracking {
 		$excluded = array( 'wc-cancelled', 'wc-refunded', 'wc-failed', 'wc-checkout-draft', 'trash', 'auto-draft' );
 		$statuses = array_values( array_diff( array_keys( wc_get_order_statuses() ), $excluded ) );
 
+		// Do NOT cap this to the handful of orders we intend to display — since the
+		// meta_query above is not trusted, a small DB-side limit could silently hide
+		// a real match behind other customers' more recent orders. Bound only by the
+		// date/status window; the true "how many to show" cap is applied after the
+		// exact CPF check, in render_results().
 		$args = array(
 			'type'         => 'shop_order',
 			'status'       => $statuses,
-			'limit'        => self::MAX_ORDERS,
+			'limit'        => (int) apply_filters( 'wcrf_cpf_order_fetch_limit', -1 ),
 			'orderby'      => 'date',
 			'order'        => 'DESC',
 			'date_created' => '>=' . ( time() - ( self::LOOKBACK_DAYS * DAY_IN_SECONDS ) ),
@@ -253,8 +266,41 @@ class WCRF_CPF_Tracking {
 		$args = apply_filters( 'wcrf_cpf_order_query_args', $args, $cpf );
 
 		$orders = wc_get_orders( $args );
+		$orders = is_array( $orders ) ? $orders : array();
 
-		return is_array( $orders ) ? $orders : array();
+		$matched = array();
+
+		foreach ( $orders as $order ) {
+			if ( $order instanceof WC_Order && $this->order_matches_cpf( $order, $cpf, $meta_keys ) ) {
+				$matched[] = $order;
+			}
+		}
+
+		return array_slice( $matched, 0, self::MAX_ORDERS );
+	}
+
+	/**
+	 * Strictly verify that an order's billing CPF matches the CPF being searched.
+	 *
+	 * This is the actual security boundary for the public CPF lookup: it must be
+	 * called on every order before it is shown, regardless of what the DB query
+	 * already (supposedly) filtered by.
+	 *
+	 * @param WC_Order $order     The order to check.
+	 * @param string   $cpf       Digits-only CPF being searched.
+	 * @param string[] $meta_keys Meta keys that may hold the billing CPF.
+	 * @return bool
+	 */
+	protected function order_matches_cpf( WC_Order $order, $cpf, $meta_keys ) {
+		foreach ( $meta_keys as $key ) {
+			$value = preg_replace( '/\D/', '', (string) $order->get_meta( $key ) );
+
+			if ( '' !== $value && $value === $cpf ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**
