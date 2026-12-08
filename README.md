@@ -25,8 +25,27 @@ Plugin para WooCommerce que adiciona campo de código de rastreio nos pedidos e 
 
 ## Instalação
 
-1. Copie a pasta `wc-rastreio-frenet` para o diretório `wp-content/plugins/` do seu WordPress
-2. Ative o plugin em **Plugins → Plugins instalados**
+**[Baixar o plugin (zip da última versão)](https://github.com/fredpiuma/wc-rastreio-frenet-plugin/releases/latest/download/wc-rastreio-frenet.zip)**
+
+Esse zip tem só os arquivos do plugin. Não use o "Source code (zip)" do GitHub para instalar: ele traz arquivos de desenvolvimento e a pasta fica com o nome errado.
+
+### Pelo painel do WordPress
+
+1. Baixe o zip pelo link acima.
+2. Em **Plugins → Adicionar novo → Enviar plugin**, escolha o arquivo e clique em **Instalar agora**.
+3. Ative o **WC Rastreio Frenet**.
+
+Para atualizar, envie o zip da versão nova da mesma forma e confirme a substituição da versão instalada.
+
+### Pelo WP-CLI
+
+```bash
+wp plugin install https://github.com/fredpiuma/wc-rastreio-frenet-plugin/releases/latest/download/wc-rastreio-frenet.zip --force --activate
+```
+
+O mesmo comando instala e atualiza: o `--force` substitui a versão instalada pela última, já que o plugin não tem atualização automática pelo painel.
+
+Requer WordPress 5.6+, PHP 7.4+ e WooCommerce ativo. Histórico de versões no [CHANGELOG](CHANGELOG.md).
 
 ## Como usar
 
